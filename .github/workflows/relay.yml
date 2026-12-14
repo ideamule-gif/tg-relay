@@ -1,7 +1,7 @@
 name: Telegram Relay
 on:
   repository_dispatch:
-    types: [send_message]
+    types: [send_news, send_english]
 
 jobs:
   send:
@@ -9,11 +9,21 @@ jobs:
     steps:
       - name: Send Telegram Message
         env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NEWS_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          NEWS_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ENGLISH_TOKEN: "8103786002:AAHz-s38Hg3tsJF_tN4lJVojUmBOAt9nWls"
+          ENGLISH_CHAT_ID: ${{ secrets.ENGLISH_CHAT_ID }}
+          EVENT_TYPE: ${{ github.event.action }}
           MSG_TEXT: ${{ github.event.client_payload.text }}
         run: |
-          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
-          -d "chat_id=${TELEGRAM_CHAT_ID}" \
-          -d "text=${MSG_TEXT}" \
-          -d "parse_mode=Markdown"
+          if [ "$EVENT_TYPE" == "send_news" ]; then
+            curl -s -X POST "https://api.telegram.org/bot${NEWS_TOKEN}/sendMessage" \
+            -d "chat_id=${NEWS_CHAT_ID}" \
+            -d "text=${MSG_TEXT}" \
+            -d "parse_mode=Markdown"
+          elif [ "$EVENT_TYPE" == "send_english" ]; then
+            curl -s -X POST "https://api.telegram.org/bot${ENGLISH_TOKEN}/sendMessage" \
+            -d "chat_id=${ENGLISH_CHAT_ID}" \
+            -d "text=${MSG_TEXT}" \
+            -d "parse_mode=Markdown"
+          fi
